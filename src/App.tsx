@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Award,
   Check,
-  CheckCircle2,
   Copy,
   ExternalLink,
   GitFork,
@@ -15,9 +14,9 @@ import {
   Phone,
   Sparkles,
   Star,
-  Terminal,
 } from "lucide-react";
 import { CommandPalette } from "./components/CommandPalette";
+import { Hero3DCore } from "./components/Hero3DCore";
 import { Navbar } from "./components/Navbar";
 import { ProjectModal } from "./components/ProjectModal";
 import {
@@ -68,6 +67,9 @@ export function App() {
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    PROJECTS[0].id
+  );
   const [activeStepId, setActiveStepId] = useState<string>("structure");
   const [inspectedProject, setInspectedProject] = useState<ProjectItem | null>(
     null
@@ -78,11 +80,10 @@ export function App() {
     publicRepos: 39,
     followers: 1,
   });
-  const [webglMetrics, setWebglMetrics] = useState({ camZ: 11.2, velocity: 0 });
 
   const { progress, activeSection } = useScrollProgress();
   const mainRef = useRef<HTMLDivElement>(null);
-  const projectsGridRef = useRef<HTMLDivElement>(null);
+  const spotlightStageRef = useRef<HTMLDivElement>(null);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -146,58 +147,74 @@ export function App() {
     };
   }, []);
 
-  // GSAP ScrollTrigger cinematic choreography
+  const filteredProjects = useMemo(() => {
+    if (activeCategory === "all") return PROJECTS;
+    return PROJECTS.filter((p) => p.category === activeCategory);
+  }, [activeCategory]);
+
+  // Keep selected project valid when category filter changes
+  useEffect(() => {
+    if (!filteredProjects.some((p) => p.id === selectedProjectId)) {
+      if (filteredProjects[0]) setSelectedProjectId(filteredProjects[0].id);
+    }
+  }, [filteredProjects, selectedProjectId]);
+
+  const activeProject = useMemo(
+    () =>
+      filteredProjects.find((p) => p.id === selectedProjectId) ??
+      filteredProjects[0] ??
+      PROJECTS[0],
+    [filteredProjects, selectedProjectId]
+  );
+
+  // Smooth GSAP reveal when switching spotlight project
+  useEffect(() => {
+    const el = spotlightStageRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0.45, y: 14, scale: 0.985 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }
+      );
+    }, el);
+    return () => ctx.revert();
+  }, [activeProject.id]);
+
+  // GSAP ScrollTrigger Choreography
   useEffect(() => {
     const root = mainRef.current;
     if (!root) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
-      // Hero kinetic stagger entrance
       gsap.from(".hero-stagger", {
-        y: 46,
+        y: 38,
         opacity: 0,
-        rotationX: 22,
+        rotationX: 16,
         transformPerspective: 1100,
-        duration: 0.95,
-        stagger: 0.1,
+        duration: 0.85,
+        stagger: 0.08,
         ease: "power4.out",
       });
 
-      gsap.from(".hero-dossier-anim", {
-        x: 60,
-        y: 30,
-        opacity: 0,
-        rotationY: -18,
+      gsap.from(".hero-orb-stage", {
         scale: 0.92,
-        transformPerspective: 1200,
-        duration: 1.1,
-        delay: 0.25,
+        opacity: 0,
+        duration: 1.0,
+        delay: 0.15,
         ease: "power3.out",
       });
 
-      // Scroll-scrubbed Hero 3D depth recession
-      gsap.to(".hero-grid", {
-        y: -55,
-        scale: 0.94,
-        opacity: 0.25,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      });
-
-      // Section headers + laser dividers
       gsap.utils.toArray<HTMLElement>(".gsap-header").forEach((header) => {
         gsap.from(header, {
-          y: 55,
+          y: 44,
           opacity: 0,
-          rotationX: 22,
+          rotationX: 14,
           transformPerspective: 1100,
-          duration: 0.8,
+          duration: 0.75,
           ease: "power3.out",
           scrollTrigger: {
             trigger: header,
@@ -210,7 +227,7 @@ export function App() {
       gsap.utils.toArray<HTMLElement>(".laser-divider").forEach((line) => {
         gsap.from(line, {
           scaleX: 0,
-          duration: 0.9,
+          duration: 0.85,
           ease: "power3.out",
           scrollTrigger: {
             trigger: line,
@@ -220,16 +237,14 @@ export function App() {
         });
       });
 
-      // 4 Pillars 3D fan-in
       gsap.from(".gsap-pillar", {
-        y: 80,
+        y: 55,
         opacity: 0,
-        rotationX: 30,
-        rotationY: -14,
-        scale: 0.85,
+        rotationX: 20,
+        scale: 0.92,
         transformPerspective: 1100,
-        duration: 0.8,
-        stagger: 0.1,
+        duration: 0.7,
+        stagger: 0.09,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".pillars-grid",
@@ -238,14 +253,11 @@ export function App() {
         },
       });
 
-      // Interactive thinking loop shell + SVG circuit draw
       gsap.from(".gsap-pipeline", {
-        y: 70,
+        y: 50,
         opacity: 0,
-        scale: 0.9,
-        rotationX: 16,
-        transformPerspective: 1200,
-        duration: 0.9,
+        scale: 0.95,
+        duration: 0.8,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".gsap-pipeline",
@@ -256,7 +268,7 @@ export function App() {
 
       gsap.from(".circuit-line", {
         strokeDashoffset: 1000,
-        duration: 1.4,
+        duration: 1.3,
         ease: "power2.out",
         scrollTrigger: {
           trigger: ".gsap-pipeline",
@@ -265,7 +277,19 @@ export function App() {
         },
       });
 
-      // Scroll-scrubbed career timeline plasma rail
+      gsap.from(".gsap-spotlight", {
+        y: 55,
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".gsap-spotlight",
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
       gsap.fromTo(
         ".timeline-rail-fill",
         { scaleY: 0 },
@@ -281,15 +305,11 @@ export function App() {
         }
       );
 
-      // Experience cards alternating 3D swing-in
-      gsap.utils.toArray<HTMLElement>(".gsap-exp-card").forEach((card, idx) => {
+      gsap.utils.toArray<HTMLElement>(".gsap-exp-card").forEach((card) => {
         gsap.from(card, {
-          x: idx % 2 === 0 ? -65 : 65,
-          y: 35,
+          x: 42,
           opacity: 0,
-          rotationY: idx % 2 === 0 ? 16 : -16,
-          transformPerspective: 1100,
-          duration: 0.75,
+          duration: 0.7,
           ease: "power3.out",
           scrollTrigger: {
             trigger: card,
@@ -299,32 +319,13 @@ export function App() {
         });
       });
 
-      // Capability panels & principles 3D wave
-      gsap.from(".gsap-cap-panel", {
-        y: 60,
-        opacity: 0,
-        rotationX: 18,
-        scale: 0.92,
-        transformPerspective: 1100,
-        duration: 0.75,
-        stagger: 0.09,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: "#capabilities",
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
       gsap.from(".gsap-principle", {
-        y: 50,
+        y: 40,
         opacity: 0,
-        scale: 0.86,
-        rotationX: 22,
-        transformPerspective: 1000,
-        duration: 0.7,
-        stagger: 0.07,
-        ease: "back.out(1.4)",
+        scale: 0.92,
+        duration: 0.65,
+        stagger: 0.06,
+        ease: "power3.out",
         scrollTrigger: {
           trigger: ".principles-grid",
           start: "top 86%",
@@ -332,14 +333,24 @@ export function App() {
         },
       });
 
-      // Contact portal 3D zoom-in
-      gsap.from(".gsap-contact", {
-        y: 70,
+      gsap.from(".gsap-cap-panel", {
+        y: 45,
         opacity: 0,
-        scale: 0.88,
-        rotationX: 20,
-        transformPerspective: 1200,
-        duration: 0.9,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".gsap-cap-panel",
+          start: "top 86%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.from(".gsap-contact", {
+        y: 55,
+        opacity: 0,
+        scale: 0.94,
+        duration: 0.8,
         ease: "power3.out",
         scrollTrigger: {
           trigger: "#contact",
@@ -352,49 +363,6 @@ export function App() {
     return () => ctx.revert();
   }, []);
 
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === "all") return PROJECTS;
-    return PROJECTS.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
-
-  // Animate project cards whenever category filter changes or grid mounts
-  useEffect(() => {
-    const grid = projectsGridRef.current;
-    if (!grid) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      const cards = grid.querySelectorAll(".gsap-project-card");
-      gsap.fromTo(
-        cards,
-        {
-          y: 70,
-          opacity: 0,
-          rotationX: 24,
-          scale: 0.88,
-          transformPerspective: 1100,
-        },
-        {
-          y: 0,
-          opacity: 1,
-          rotationX: 0,
-          scale: 1,
-          duration: 0.75,
-          stagger: 0.09,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: grid,
-            start: "top 85%",
-            once: true,
-          },
-        }
-      );
-    }, grid);
-
-    ScrollTrigger.refresh();
-    return () => ctx.revert();
-  }, [activeCategory]);
-
   const activeStep = useMemo(
     () =>
       THINKING_PIPELINE.find((step) => step.id === activeStepId) ??
@@ -404,7 +372,7 @@ export function App() {
 
   return (
     <div id="top" ref={mainRef}>
-      {/* Top Scroll Progress Bar */}
+      {/* Top Scroll Progress */}
       <div className="scroll-progress-track" aria-hidden="true">
         <div
           className="scroll-progress-fill"
@@ -412,10 +380,10 @@ export function App() {
         />
       </div>
 
-      {/* Real Full-Viewport Three.js WebGL 3D Scene */}
-      <WebGLScene theme={theme} onMetrics={setWebglMetrics} />
+      {/* Subtle Ambient Deep-Space WebGL Particle Field */}
+      <WebGLScene theme={theme} />
 
-      {/* Floating Right-Edge Chapter Telemetry HUD */}
+      {/* Right-Edge Section Telemetry HUD */}
       <SectionHud activeId={activeSection} />
 
       <Navbar
@@ -429,32 +397,32 @@ export function App() {
         <section className="hero">
           <div className="container hero-grid">
             <div className="hero-left">
-              <div className="status-pill hero-stagger">
+              <div className="hero-eyebrow hero-stagger">
+                <img
+                  src={PROFILE.avatarUrl}
+                  alt={PROFILE.name}
+                  width={22}
+                  height={22}
+                  style={{ borderRadius: "999px", objectFit: "cover" }}
+                />
                 <span className="pulse-dot" />
-                <span>{PROFILE.tagline}</span>
+                <span>
+                  {PROFILE.name.toUpperCase()} · @{PROFILE.handle} ·{" "}
+                  {PROFILE.location.toUpperCase()}
+                </span>
               </div>
 
               <h1 className="hero-title hero-stagger">
-                Building clarity across{" "}
-                <span className="accent-text">
-                  B2B growth, operations &amp; software.
-                </span>
+                Turning complexity into{" "}
+                <span className="accent-text">measurable systems.</span>
               </h1>
 
               <p className="hero-lead hero-stagger">{PROFILE.headline}</p>
               <p className="hero-sub hero-stagger">{PROFILE.bio}</p>
 
-              <div className="hero-roles hero-stagger">
-                {PROFILE.roleBadges.map((badge) => (
-                  <span key={badge} className="role-chip">
-                    {badge}
-                  </span>
-                ))}
-              </div>
-
               <div className="hero-cta hero-stagger">
                 <a href="#projects" className="btn btn-primary">
-                  Explore Shipped Systems
+                  Explore Flagship Systems
                   <ArrowRight size={16} />
                 </a>
                 <a
@@ -475,117 +443,48 @@ export function App() {
                   {copiedEmail ? "Email Copied" : PROFILE.email}
                 </button>
               </div>
+
+              <div className="hero-metrics-strip hero-stagger">
+                <div className="hero-metric-cell">
+                  <div className="metric-num">
+                    <CountUpMetric end={5} suffix="+" />
+                  </div>
+                  <div className="metric-lbl">Years Exp</div>
+                  <div className="metric-sub">B2B Sales &amp; Ops</div>
+                </div>
+                <div className="hero-metric-cell">
+                  <div className="metric-num">
+                    <CountUpMetric end={liveGitHub.publicRepos} suffix="+" />
+                  </div>
+                  <div className="metric-lbl">Repositories</div>
+                  <div className="metric-sub">TS · Py · C# · Swift</div>
+                </div>
+                <div className="hero-metric-cell">
+                  <div className="metric-num">
+                    <CountUpMetric end={14} suffix="mo" />
+                  </div>
+                  <div className="metric-lbl">Promotion</div>
+                  <div className="metric-sub">Sr. RM → Sales Mgr</div>
+                </div>
+                <div className="hero-metric-cell">
+                  <div className="metric-num">
+                    <CountUpMetric end={2} suffix="×" />
+                  </div>
+                  <div className="metric-lbl">Amazon Awards</div>
+                  <div className="metric-sub">Spot &amp; Star</div>
+                </div>
+              </div>
             </div>
 
-            {/* OPEN 3D HOLOGRAPHIC STAGE */}
-            <div className="hero-dossier-anim">
-              <aside
-                className="hero-3d-viewport"
-                aria-label="Interactive 3D holographic viewport"
-              >
-                <span className="hud-corner hud-tl" aria-hidden="true" />
-                <span className="hud-corner hud-tr" aria-hidden="true" />
-                <span className="hud-corner hud-bl" aria-hidden="true" />
-                <span className="hud-corner hud-br" aria-hidden="true" />
-
-                <svg
-                  className="hud-reticle-svg"
-                  viewBox="0 0 400 400"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="200"
-                    cy="200"
-                    r="165"
-                    stroke="rgba(56, 189, 248, 0.28)"
-                    strokeWidth="1"
-                    strokeDasharray="8 10"
-                    className="hud-ring-spin"
-                  />
-                  <circle
-                    cx="200"
-                    cy="200"
-                    r="128"
-                    stroke="rgba(245, 158, 11, 0.25)"
-                    strokeWidth="1"
-                    strokeDasharray="4 14"
-                    className="hud-ring-spin-rev"
-                  />
-                </svg>
-
-                <div className="hero-hud-top">
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <div className="avatar-wrap">
-                      <img
-                        src={PROFILE.avatarUrl}
-                        alt={`${PROFILE.name} GitHub avatar`}
-                        className="avatar"
-                        style={{ width: "48px", height: "48px", borderRadius: "12px" }}
-                        width={48}
-                        height={48}
-                      />
-                      <span className="avatar-badge" title="Verified GitHub Profile">
-                        <CheckCircle2 size={12} />
-                      </span>
-                    </div>
-                    <div>
-                      <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "0.95rem" }}>
-                        {PROFILE.name}
-                      </div>
-                      <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--accent-bright)" }}>
-                        @{PROFILE.handle} · {PROFILE.location}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: "var(--text-muted)", textAlign: "right" }}>
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                      <Terminal size={12} color="var(--accent-bright)" />
-                      <span>Z:{webglMetrics.camZ}</span>
-                    </div>
-                    <div>VEL:{webglMetrics.velocity}</div>
-                  </div>
-                </div>
-
-                <div className="drag-hint-badge">
-                  DRAG TO ORBIT 3D CORE · SCROLL TO FLY
-                </div>
-
-                <div className="hero-hud-bottom">
-                  <div className="hero-stat-pill">
-                    <div className="stat-value">
-                      <CountUpMetric end={5} suffix="+" />
-                    </div>
-                    <div className="stat-label">Yrs Exp</div>
-                  </div>
-                  <div className="hero-stat-pill">
-                    <div className="stat-value">
-                      <CountUpMetric end={liveGitHub.publicRepos} suffix="+" />
-                    </div>
-                    <div className="stat-label">Repos</div>
-                  </div>
-                  <div className="hero-stat-pill">
-                    <div className="stat-value">
-                      <CountUpMetric end={14} suffix="mo" />
-                    </div>
-                    <div className="stat-label">Promo</div>
-                  </div>
-                  <div className="hero-stat-pill">
-                    <div className="stat-value">
-                      <CountUpMetric end={2} suffix="×" />
-                    </div>
-                    <div className="stat-label">Awards</div>
-                  </div>
-                </div>
-              </aside>
-            </div>
+            {/* DEDICATED STUDIO-LIT 3D ORBITAL SCULPTURE */}
+            <Hero3DCore theme={theme} />
           </div>
         </section>
 
-        {/* SCROLL-VELOCITY KINETIC MARQUEE */}
+        {/* KINETIC MARQUEE */}
         <KineticMarquee />
 
-        {/* PILLARS + THINKING LOOP */}
+        {/* 01 · APPROACH & EXECUTION LOOP */}
         <section id="about" className="section">
           <div className="container">
             <div className="section-header gsap-header">
@@ -595,21 +494,18 @@ export function App() {
                   Execution discipline meets engineering leverage
                 </h2>
                 <p className="section-desc">
-                  My work sits where commercial ownership, market research, and
-                  practical software engineering reinforce each other.
+                  Working at the intersection of commercial ownership, market
+                  research, and practical software engineering.
                 </p>
                 <div className="laser-divider" aria-hidden="true" />
               </div>
             </div>
 
-            <div className="pillars-grid" style={{ marginBottom: "34px" }}>
+            <div className="pillars-grid">
               {PILLARS.map((pillar) => (
                 <div key={pillar.title} className="gsap-pillar">
-                  <TiltCard3D maxTilt={9} style={{ height: "100%" }}>
-                    <article
-                      className="pillar-card hud-card-frame"
-                      style={{ height: "100%" }}
-                    >
+                  <TiltCard3D maxTilt={7} style={{ height: "100%" }}>
+                    <article className="pillar-card glass-surface">
                       <span
                         className="pillar-symbol depth-layer-1"
                         aria-hidden="true"
@@ -633,7 +529,7 @@ export function App() {
               ))}
             </div>
 
-            <div className="pipeline-shell gsap-pipeline hud-card-frame">
+            <div className="pipeline-shell glass-surface gsap-pipeline">
               <div
                 style={{
                   display: "flex",
@@ -641,7 +537,7 @@ export function App() {
                   justifyContent: "space-between",
                   flexWrap: "wrap",
                   gap: "12px",
-                  marginBottom: "14px",
+                  marginBottom: "12px",
                 }}
               >
                 <div>
@@ -649,13 +545,13 @@ export function App() {
                     className="section-index"
                     style={{ marginBottom: "4px" }}
                   >
-                    02 · HOW I THINK (INTERACTIVE LOOP)
+                    INTERACTIVE EXECUTION LOOP
                   </span>
                   <h3
                     style={{
                       margin: 0,
                       fontFamily: "var(--font-display)",
-                      fontSize: "1.2rem",
+                      fontSize: "1.25rem",
                     }}
                   >
                     Problem → Impact operating model
@@ -664,11 +560,11 @@ export function App() {
                 <span
                   style={{
                     fontFamily: "var(--font-mono)",
-                    fontSize: "0.75rem",
+                    fontSize: "0.74rem",
                     color: "var(--text-muted)",
                   }}
                 >
-                  Select any stage to inspect business &amp; technical execution
+                  Select any stage to compare commercial vs. systems lenses
                 </span>
               </div>
 
@@ -696,7 +592,7 @@ export function App() {
                   >
                     <stop offset="0%" stopColor="#38bdf8" />
                     <stop offset="50%" stopColor="#a78bfa" />
-                    <stop offset="100%" stopColor="#f59e0b" />
+                    <stop offset="100%" stopColor="#fbbf24" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -745,19 +641,19 @@ export function App() {
           </div>
         </section>
 
-        {/* PROJECTS SHOWCASE */}
+        {/* 02 · INTERACTIVE SPLIT SPOTLIGHT PROJECTS SHOWCASE */}
         <section id="projects" className="section">
           <div className="container">
             <div className="section-header gsap-header">
               <div>
                 <span className="section-index">
-                  03 · SHIPPED SYSTEMS &amp; REPOSITORIES
+                  02 · SHIPPED SYSTEMS &amp; REPOSITORIES
                 </span>
                 <h2 className="section-title">
-                  Proof-of-work across desktop, web, AI &amp; mobile
+                  Interactive system architecture spotlight
                 </h2>
                 <p className="section-desc">
-                  Selected public repositories from{" "}
+                  Select any system from{" "}
                   <a
                     href={PROFILE.github}
                     target="_blank"
@@ -768,9 +664,8 @@ export function App() {
                     }}
                   >
                     github.com/{PROFILE.handle}
-                  </a>
-                  . Hover cards for 3D depth or click Architecture to inspect
-                  details.
+                  </a>{" "}
+                  to inspect its architecture, measurable outcome, and live build.
                 </p>
               </div>
 
@@ -792,125 +687,153 @@ export function App() {
               </div>
             </div>
 
-            <div className="projects-grid" ref={projectsGridRef}>
-              {filteredProjects.map((project) => (
-                <div key={project.id} className="gsap-project-card">
-                  <TiltCard3D maxTilt={8} style={{ height: "100%" }}>
-                    <article className="project-card hud-card-frame">
-                      <div>
-                        <div className="project-top-row depth-layer-1">
-                          <span className="cat-badge">
-                            {project.categoryLabel}
-                          </span>
-                          <span className="lang-meta">
-                            <span>{project.language}</span>
-                            {typeof project.stars === "number" &&
-                              project.stars > 0 && (
-                                <span
-                                  style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: "3px",
-                                  }}
-                                >
-                                  <Star size={12} /> {project.stars}
-                                </span>
-                              )}
-                            {typeof project.forks === "number" &&
-                              project.forks > 0 && (
-                                <span
-                                  style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: "3px",
-                                  }}
-                                >
-                                  <GitFork size={12} /> {project.forks}
-                                </span>
-                              )}
-                          </span>
+            <div className="spotlight-layout gsap-spotlight">
+              <div
+                className="spotlight-list"
+                role="listbox"
+                aria-label="Flagship projects"
+              >
+                {filteredProjects.map((project, idx) => {
+                  const isActive = project.id === activeProject.id;
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      className={`spotlight-row ${isActive ? "active" : ""}`}
+                      onClick={() => setSelectedProjectId(project.id)}
+                    >
+                      <div className="row-left">
+                        <span className="row-idx">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="row-title">{project.title}</div>
+                          <div className="row-sub">{project.subtitle}</div>
                         </div>
-
-                        <h3 className="project-title depth-layer-1">
-                          {project.title}
-                        </h3>
-                        <div className="project-subtitle">
-                          {project.subtitle}
-                        </div>
-                        <p className="project-summary">{project.summary}</p>
-                        <div className="impact-callout">{project.impact}</div>
                       </div>
+                      <span className="row-lang">{project.language}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                      <div>
-                        <div
-                          className="stack-row"
-                          style={{ marginBottom: "14px" }}
-                        >
-                          {project.stack.slice(0, 4).map((tech) => (
-                            <span key={tech} className="stack-tag">
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="project-actions">
-                          <div className="action-links">
-                            <a
-                              href={project.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="small-btn"
+              <TiltCard3D maxTilt={5}>
+                <div
+                  ref={spotlightStageRef}
+                  className="spotlight-stage glass-surface"
+                >
+                  <div>
+                    <div className="stage-top-meta depth-layer-1">
+                      <span className="cat-badge">
+                        {activeProject.categoryLabel}
+                      </span>
+                      <span className="lang-meta">
+                        <span>{activeProject.language}</span>
+                        {activeProject.license && (
+                          <span>· {activeProject.license}</span>
+                        )}
+                        {typeof activeProject.stars === "number" &&
+                          activeProject.stars > 0 && (
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "3px",
+                              }}
                             >
-                              <Github size={14} />
-                              Code
-                            </a>
-                            {project.liveUrl && (
-                              <a
-                                href={project.liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="small-btn"
-                              >
-                                <ExternalLink size={14} />
-                                Live
-                              </a>
-                            )}
-                          </div>
+                              <Star size={13} /> {activeProject.stars}
+                            </span>
+                          )}
+                        {typeof activeProject.forks === "number" &&
+                          activeProject.forks > 0 && (
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "3px",
+                              }}
+                            >
+                              <GitFork size={13} /> {activeProject.forks}
+                            </span>
+                          )}
+                      </span>
+                    </div>
 
-                          <button
-                            type="button"
-                            className="inspect-btn"
-                            onClick={() => setInspectedProject(project)}
+                    <h3 className="stage-title depth-layer-1">
+                      {activeProject.title}
+                    </h3>
+                    <div className="stage-subtitle">
+                      {activeProject.subtitle}
+                    </div>
+                    <p className="stage-summary">{activeProject.summary}</p>
+                    <div className="impact-callout">
+                      SIGNAL // {activeProject.impact}
+                    </div>
+
+                    <ul className="exp-bullets">
+                      {activeProject.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="stack-row" style={{ marginBottom: "18px" }}>
+                      {activeProject.stack.map((tech) => (
+                        <span key={tech} className="stack-tag">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="stage-actions">
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        <a
+                          href={activeProject.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="small-btn"
+                        >
+                          <Github size={14} />
+                          Source Code
+                        </a>
+                        {activeProject.liveUrl && (
+                          <a
+                            href={activeProject.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="small-btn"
                           >
-                            Architecture
-                            <ArrowRight size={13} />
-                          </button>
-                        </div>
+                            <ExternalLink size={14} />
+                            Live Demo
+                          </a>
+                        )}
                       </div>
-                    </article>
-                  </TiltCard3D>
+
+                      <button
+                        type="button"
+                        className="inspect-btn"
+                        onClick={() => setInspectedProject(activeProject)}
+                      >
+                        Full Architecture Modal
+                        <ArrowRight size={13} />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              ))}
+              </TiltCard3D>
             </div>
 
-            <div
-              className="card-panel hud-card-frame"
-              style={{
-                marginTop: "20px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: "14px",
-              }}
-            >
+            <div className="hackerrank-strip glass-surface">
               <div>
                 <div
                   style={{
                     fontFamily: "var(--font-mono)",
-                    fontSize: "0.75rem",
+                    fontSize: "0.72rem",
                     color: "var(--accent-bright)",
-                    marginBottom: "4px",
+                    marginBottom: "3px",
                   }}
                 >
                   PROBLEM SOLVING NOTEBOOK
@@ -921,15 +844,14 @@ export function App() {
                 <span
                   style={{
                     color: "var(--text-muted)",
-                    fontSize: "0.9rem",
+                    fontSize: "0.88rem",
                     marginLeft: "8px",
                   }}
                 >
-                  Consistent structured coding practice alongside commercial
-                  operations leadership.
+                  Consistent structured problem-solving alongside commercial leadership.
                 </span>
               </div>
-              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <a
                   href="https://github.com/gyuv/HackerRank-Solutions"
                   target="_blank"
@@ -953,21 +875,39 @@ export function App() {
           </div>
         </section>
 
-        {/* EXPERIENCE */}
+        {/* 03 · STICKY EDITORIAL CAREER TRAJECTORY */}
         <section id="experience" className="section">
-          <div className="container">
-            <div className="section-header gsap-header">
-              <div style={{ width: "100%" }}>
-                <span className="section-index">04 · CAREER TRAJECTORY</span>
-                <h2 className="section-title">
-                  From Amazon QA &amp; tooling to B2B Sales leadership
-                </h2>
-                <p className="section-desc">
-                  6 roles across IT, software sales, real estate analytics, and
-                  edtech — anchored in measurable conversion lifts, CRM
-                  discipline, and technical depth.
-                </p>
-                <div className="laser-divider" aria-hidden="true" />
+          <div className="container career-split">
+            <div className="career-sticky gsap-header">
+              <span className="section-index">03 · CAREER TRAJECTORY</span>
+              <h2 className="section-title">
+                From Amazon QA to B2B Sales leadership
+              </h2>
+              <p className="section-desc">
+                Six roles across enterprise software, data-driven real estate,
+                and edtech — anchored in measurable conversion lifts and
+                technical depth.
+              </p>
+
+              <div className="career-highlights">
+                <div className="highlight-pill-card">
+                  <div className="highlight-pill-val">+20% Lift</div>
+                  <div className="highlight-pill-lbl">
+                    Repeat business &amp; lead conversion gains across 3 consecutive roles
+                  </div>
+                </div>
+                <div className="highlight-pill-card">
+                  <div className="highlight-pill-val">14 Months</div>
+                  <div className="highlight-pill-lbl">
+                    Fast-track promotion from Senior RM to Sales Manager at Webtel
+                  </div>
+                </div>
+                <div className="highlight-pill-card">
+                  <div className="highlight-pill-val">Spot &amp; Star</div>
+                  <div className="highlight-pill-lbl">
+                    2× Amazon Awards for QA productivity tooling &amp; defect resolution
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -983,7 +923,7 @@ export function App() {
                     className="exp-card-wrap gsap-exp-card"
                   >
                     <span className="exp-node-dot" aria-hidden="true" />
-                    <article className="exp-card hud-card-frame">
+                    <article className="exp-card glass-surface">
                       <div className="exp-head">
                         <div>
                           <h3 className="exp-role">{item.role}</h3>
@@ -1014,27 +954,44 @@ export function App() {
           </div>
         </section>
 
-        {/* CAPABILITIES, PRINCIPLES, EDUCATION & AWARDS */}
+        {/* 04 · PRINCIPLES, CAPABILITIES & CREDENTIALS */}
         <section id="capabilities" className="section">
           <div className="container">
             <div className="section-header gsap-header">
               <div style={{ width: "100%" }}>
                 <span className="section-index">
-                  05 · CAPABILITY MAP &amp; PRINCIPLES
+                  04 · PRINCIPLES &amp; CAPABILITY MAP
                 </span>
                 <h2 className="section-title">
-                  Skills, operating principles &amp; credentials
+                  Operating philosophy, stack &amp; recognition
                 </h2>
                 <div className="laser-divider" aria-hidden="true" />
               </div>
             </div>
 
-            <div className="two-col" style={{ marginBottom: "22px" }}>
+            <div className="principles-grid">
+              {PRINCIPLES.map((item, idx) => (
+                <div key={item.quote} className="gsap-principle">
+                  <TiltCard3D maxTilt={6} style={{ height: "100%" }}>
+                    <div className="principle-card glass-surface">
+                      <div className="principle-num">
+                        {String(idx + 1).padStart(2, "0")}
+                      </div>
+                      <p className="principle-quote depth-layer-1">
+                        {item.quote}
+                      </p>
+                      <p className="principle-note">{item.note}</p>
+                    </div>
+                  </TiltCard3D>
+                </div>
+              ))}
+            </div>
+
+            <div className="two-col" style={{ marginBottom: "18px" }}>
               {SKILL_GROUPS.map((group) => (
                 <div
                   key={group.title}
-                  className="card-panel hud-card-frame gsap-cap-panel"
-                  style={{ height: "100%" }}
+                  className="card-panel glass-surface gsap-cap-panel"
                 >
                   <h3>{group.title}</h3>
                   <div className="skills-wrap">
@@ -1048,29 +1005,8 @@ export function App() {
               ))}
             </div>
 
-            <div className="principles-grid" style={{ marginBottom: "22px" }}>
-              {PRINCIPLES.map((item) => (
-                <div key={item.quote} className="gsap-principle">
-                  <TiltCard3D maxTilt={8} style={{ height: "100%" }}>
-                    <div
-                      className="principle-card hud-card-frame"
-                      style={{ height: "100%" }}
-                    >
-                      <p className="principle-quote depth-layer-1">
-                        {item.quote}
-                      </p>
-                      <p className="principle-note">{item.note}</p>
-                    </div>
-                  </TiltCard3D>
-                </div>
-              ))}
-            </div>
-
             <div className="two-col">
-              <div
-                className="card-panel hud-card-frame gsap-cap-panel"
-                style={{ height: "100%" }}
-              >
+              <div className="card-panel glass-surface gsap-cap-panel">
                 <h3>Education</h3>
                 <ul className="list-clean">
                   {EDUCATION.map((edu) => (
@@ -1084,10 +1020,7 @@ export function App() {
                 </ul>
               </div>
 
-              <div
-                className="card-panel hud-card-frame gsap-cap-panel"
-                style={{ height: "100%" }}
-              >
+              <div className="card-panel glass-surface gsap-cap-panel">
                 <h3>Recognition &amp; Highlights</h3>
                 <ul className="list-clean">
                   {AWARDS.map((award) => (
@@ -1102,32 +1035,30 @@ export function App() {
           </div>
         </section>
 
-        {/* CONTACT */}
+        {/* 05 · CONTACT PORTAL */}
         <section id="contact" className="section">
           <div className="container">
             <div className="gsap-contact">
-              <TiltCard3D maxTilt={5}>
-                <div className="contact-box hud-card-frame">
+              <TiltCard3D maxTilt={4}>
+                <div className="contact-box glass-surface">
                   <div className="depth-layer-1">
-                    <span className="section-index">06 · CONNECT</span>
+                    <span className="section-index">05 · CONNECT</span>
                     <h2
                       className="section-title"
-                      style={{ marginBottom: "10px" }}
+                      style={{ marginBottom: "12px" }}
                     >
-                      Interested in B2B growth, operations, or building
-                      practical systems?
+                      Let&apos;s build something useful.
                     </h2>
                     <p
                       style={{
                         color: "var(--text-muted)",
-                        margin: "0 0 22px",
-                        maxWidth: "52ch",
+                        margin: "0 0 24px",
+                        maxWidth: "50ch",
                       }}
                     >
-                      Always open to conversations around revenue &amp;
-                      operations leadership, CRM transformation, or
-                      collaborative software projects. Let&apos;s build
-                      something useful.
+                      Open to conversations around B2B revenue leadership,
+                      operations &amp; CRM systems, or collaborative software
+                      projects.
                     </p>
                     <div
                       style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}
