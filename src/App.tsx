@@ -12,7 +12,6 @@ import {
   Github,
   Linkedin,
   Mail,
-  MapPin,
   Phone,
   Sparkles,
   Star,
@@ -194,16 +193,16 @@ export function App() {
       // Section headers + laser dividers
       gsap.utils.toArray<HTMLElement>(".gsap-header").forEach((header) => {
         gsap.from(header, {
-          y: 50,
+          y: 55,
           opacity: 0,
-          rotationX: 18,
+          rotationX: 22,
           transformPerspective: 1100,
-          duration: 0.85,
+          duration: 0.8,
           ease: "power3.out",
           scrollTrigger: {
             trigger: header,
-            start: "top 86%",
-            once: true,
+            start: "top 88%",
+            toggleActions: "play none none reverse",
           },
         });
       });
@@ -211,58 +210,58 @@ export function App() {
       gsap.utils.toArray<HTMLElement>(".laser-divider").forEach((line) => {
         gsap.from(line, {
           scaleX: 0,
-          duration: 1.0,
+          duration: 0.9,
           ease: "power3.out",
           scrollTrigger: {
             trigger: line,
-            start: "top 90%",
-            once: true,
+            start: "top 92%",
+            toggleActions: "play none none reverse",
           },
         });
       });
 
       // 4 Pillars 3D fan-in
       gsap.from(".gsap-pillar", {
-        y: 75,
+        y: 80,
         opacity: 0,
-        rotationX: 28,
-        rotationY: -12,
-        scale: 0.86,
+        rotationX: 30,
+        rotationY: -14,
+        scale: 0.85,
         transformPerspective: 1100,
-        duration: 0.85,
-        stagger: 0.12,
+        duration: 0.8,
+        stagger: 0.1,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".pillars-grid",
-          start: "top 84%",
-          once: true,
+          start: "top 86%",
+          toggleActions: "play none none reverse",
         },
       });
 
       // Interactive thinking loop shell + SVG circuit draw
       gsap.from(".gsap-pipeline", {
-        y: 65,
+        y: 70,
         opacity: 0,
-        scale: 0.92,
-        rotationX: 14,
+        scale: 0.9,
+        rotationX: 16,
         transformPerspective: 1200,
-        duration: 0.95,
+        duration: 0.9,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".gsap-pipeline",
-          start: "top 84%",
-          once: true,
+          start: "top 86%",
+          toggleActions: "play none none reverse",
         },
       });
 
       gsap.from(".circuit-line", {
         strokeDashoffset: 1000,
-        duration: 1.5,
+        duration: 1.4,
         ease: "power2.out",
         scrollTrigger: {
           trigger: ".gsap-pipeline",
-          start: "top 82%",
-          once: true,
+          start: "top 86%",
+          toggleActions: "play none none reverse",
         },
       });
 
@@ -285,67 +284,67 @@ export function App() {
       // Experience cards alternating 3D swing-in
       gsap.utils.toArray<HTMLElement>(".gsap-exp-card").forEach((card, idx) => {
         gsap.from(card, {
-          x: idx % 2 === 0 ? -55 : 55,
-          y: 30,
+          x: idx % 2 === 0 ? -65 : 65,
+          y: 35,
           opacity: 0,
-          rotationY: idx % 2 === 0 ? 14 : -14,
+          rotationY: idx % 2 === 0 ? 16 : -16,
           transformPerspective: 1100,
-          duration: 0.8,
+          duration: 0.75,
           ease: "power3.out",
           scrollTrigger: {
             trigger: card,
-            start: "top 86%",
-            once: true,
+            start: "top 88%",
+            toggleActions: "play none none reverse",
           },
         });
       });
 
       // Capability panels & principles 3D wave
       gsap.from(".gsap-cap-panel", {
-        y: 55,
+        y: 60,
         opacity: 0,
-        rotationX: 16,
-        scale: 0.94,
+        rotationX: 18,
+        scale: 0.92,
         transformPerspective: 1100,
-        duration: 0.8,
-        stagger: 0.1,
+        duration: 0.75,
+        stagger: 0.09,
         ease: "power3.out",
         scrollTrigger: {
           trigger: "#capabilities",
-          start: "top 78%",
-          once: true,
+          start: "top 80%",
+          toggleActions: "play none none reverse",
         },
       });
 
       gsap.from(".gsap-principle", {
-        y: 45,
+        y: 50,
         opacity: 0,
-        scale: 0.88,
-        rotationX: 20,
+        scale: 0.86,
+        rotationX: 22,
         transformPerspective: 1000,
-        duration: 0.75,
-        stagger: 0.08,
+        duration: 0.7,
+        stagger: 0.07,
         ease: "back.out(1.4)",
         scrollTrigger: {
           trigger: ".principles-grid",
-          start: "top 84%",
-          once: true,
+          start: "top 86%",
+          toggleActions: "play none none reverse",
         },
       });
 
       // Contact portal 3D zoom-in
       gsap.from(".gsap-contact", {
-        y: 65,
+        y: 70,
         opacity: 0,
-        scale: 0.9,
-        rotationX: 18,
+        scale: 0.88,
+        rotationX: 20,
         transformPerspective: 1200,
-        duration: 0.95,
+        duration: 0.9,
         ease: "power3.out",
         scrollTrigger: {
           trigger: "#contact",
-          start: "top 82%",
-          once: true,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
         },
       });
     }, root);
@@ -478,100 +477,107 @@ export function App() {
               </div>
             </div>
 
-            {/* 3D INTERACTIVE SYSTEM DOSSIER CARD */}
+            {/* OPEN 3D HOLOGRAPHIC STAGE */}
             <div className="hero-dossier-anim">
-              <TiltCard3D maxTilt={10}>
-                <aside
-                  className="dossier-card hud-card-frame"
-                  aria-label="Profile telemetry card"
+              <aside
+                className="hero-3d-viewport"
+                aria-label="Interactive 3D holographic viewport"
+              >
+                <span className="hud-corner hud-tl" aria-hidden="true" />
+                <span className="hud-corner hud-tr" aria-hidden="true" />
+                <span className="hud-corner hud-bl" aria-hidden="true" />
+                <span className="hud-corner hud-br" aria-hidden="true" />
+
+                <svg
+                  className="hud-reticle-svg"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                  aria-hidden="true"
                 >
-                  <div className="dossier-top depth-layer-1">
+                  <circle
+                    cx="200"
+                    cy="200"
+                    r="165"
+                    stroke="rgba(56, 189, 248, 0.28)"
+                    strokeWidth="1"
+                    strokeDasharray="8 10"
+                    className="hud-ring-spin"
+                  />
+                  <circle
+                    cx="200"
+                    cy="200"
+                    r="128"
+                    stroke="rgba(245, 158, 11, 0.25)"
+                    strokeWidth="1"
+                    strokeDasharray="4 14"
+                    className="hud-ring-spin-rev"
+                  />
+                </svg>
+
+                <div className="hero-hud-top">
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                     <div className="avatar-wrap">
                       <img
                         src={PROFILE.avatarUrl}
                         alt={`${PROFILE.name} GitHub avatar`}
                         className="avatar"
-                        width={70}
-                        height={70}
+                        style={{ width: "48px", height: "48px", borderRadius: "12px" }}
+                        width={48}
+                        height={48}
                       />
-                      <span
-                        className="avatar-badge"
-                        title="Verified GitHub Profile"
-                      >
-                        <CheckCircle2 size={14} />
+                      <span className="avatar-badge" title="Verified GitHub Profile">
+                        <CheckCircle2 size={12} />
                       </span>
                     </div>
-                    <div className="dossier-meta">
-                      <h2>{PROFILE.name}</h2>
-                      <div className="dossier-handle">
-                        github.com/{PROFILE.handle} · Sales Manager
+                    <div>
+                      <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "0.95rem" }}>
+                        {PROFILE.name}
                       </div>
-                      <div className="dossier-loc">
-                        <MapPin size={13} />
-                        <span>{PROFILE.location}</span>
+                      <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--accent-bright)" }}>
+                        @{PROFILE.handle} · {PROFILE.location}
                       </div>
                     </div>
                   </div>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: "var(--text-muted)", textAlign: "right" }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                      <Terminal size={12} color="var(--accent-bright)" />
+                      <span>Z:{webglMetrics.camZ}</span>
+                    </div>
+                    <div>VEL:{webglMetrics.velocity}</div>
+                  </div>
+                </div>
 
-                  <div className="stats-grid depth-layer-2">
-                    <div className="stat-tile">
-                      <div className="stat-value">
-                        <CountUpMetric end={5} suffix="+" />
-                      </div>
-                      <div className="stat-label">
-                        {PROFILE.snapshotStats[0].label}
-                      </div>
-                      <div className="stat-detail">
-                        {PROFILE.snapshotStats[0].detail}
-                      </div>
-                    </div>
-                    <div className="stat-tile">
-                      <div className="stat-value">
-                        <CountUpMetric
-                          end={liveGitHub.publicRepos}
-                          suffix="+"
-                        />
-                      </div>
-                      <div className="stat-label">Public GitHub Repos</div>
-                      <div className="stat-detail">
-                        TypeScript, Python, C#, Swift
-                      </div>
-                    </div>
-                    <div className="stat-tile">
-                      <div className="stat-value">
-                        <CountUpMetric end={14} suffix="mo" />
-                      </div>
-                      <div className="stat-label">
-                        {PROFILE.snapshotStats[2].label}
-                      </div>
-                      <div className="stat-detail">
-                        {PROFILE.snapshotStats[2].detail}
-                      </div>
-                    </div>
-                    <div className="stat-tile">
-                      <div className="stat-value">
-                        <CountUpMetric end={2} suffix="×" />
-                      </div>
-                      <div className="stat-label">
-                        {PROFILE.snapshotStats[3].label}
-                      </div>
-                      <div className="stat-detail">
-                        {PROFILE.snapshotStats[3].detail}
-                      </div>
-                    </div>
-                  </div>
+                <div className="drag-hint-badge">
+                  DRAG TO ORBIT 3D CORE · SCROLL TO FLY
+                </div>
 
-                  <div className="dossier-footer depth-layer-1">
-                    <span className="live-signal">
-                      <Terminal size={13} color="var(--accent-bright)" />
-                      <span>
-                        3D CAM Z:{webglMetrics.camZ} · VEL:{webglMetrics.velocity}
-                      </span>
-                    </span>
-                    <span>DEPTH {Math.round(progress * 100)}%</span>
+                <div className="hero-hud-bottom">
+                  <div className="hero-stat-pill">
+                    <div className="stat-value">
+                      <CountUpMetric end={5} suffix="+" />
+                    </div>
+                    <div className="stat-label">Yrs Exp</div>
                   </div>
-                </aside>
-              </TiltCard3D>
+                  <div className="hero-stat-pill">
+                    <div className="stat-value">
+                      <CountUpMetric end={liveGitHub.publicRepos} suffix="+" />
+                    </div>
+                    <div className="stat-label">Repos</div>
+                  </div>
+                  <div className="hero-stat-pill">
+                    <div className="stat-value">
+                      <CountUpMetric end={14} suffix="mo" />
+                    </div>
+                    <div className="stat-label">Promo</div>
+                  </div>
+                  <div className="hero-stat-pill">
+                    <div className="stat-value">
+                      <CountUpMetric end={2} suffix="×" />
+                    </div>
+                    <div className="stat-label">Awards</div>
+                  </div>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
