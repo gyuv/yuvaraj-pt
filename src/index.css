@@ -63,12 +63,13 @@ html[data-theme="light"] {
 html {
   scroll-behavior: smooth;
   color-scheme: dark light;
+  background-color: var(--bg);
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -76,15 +77,21 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+main,
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
 .webgl-stage {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(circle at 72% 24%, rgba(14, 165, 233, 0.14), transparent 45%),
-    radial-gradient(circle at 18% 72%, rgba(139, 92, 246, 0.1), transparent 42%),
+    radial-gradient(circle at 72% 28%, rgba(14, 165, 233, 0.16), transparent 46%),
+    radial-gradient(circle at 18% 72%, rgba(139, 92, 246, 0.12), transparent 44%),
     radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.08), transparent 45%);
 }
 
@@ -484,6 +491,13 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 20px 24px 20px 0;
+  background: radial-gradient(ellipse at 35% 50%, rgba(8, 12, 20, 0.72), transparent 72%);
+  border-radius: var(--radius-lg);
+}
+
+html[data-theme="light"] .hero-left {
+  background: radial-gradient(ellipse at 35% 50%, rgba(248, 250, 252, 0.78), transparent 72%);
 }
 
 .status-pill {
@@ -615,6 +629,126 @@ button {
 .btn-ghost:hover {
   color: var(--text);
   border-color: var(--border-strong);
+}
+
+/* Hero Open 3D Holographic Viewport */
+.hero-3d-viewport {
+  position: relative;
+  min-height: 490px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  background: radial-gradient(circle at 50% 48%, rgba(14, 165, 233, 0.07), rgba(8, 12, 20, 0.22));
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: grab;
+  overflow: hidden;
+  box-shadow: inset 0 0 42px rgba(14, 165, 233, 0.09);
+}
+
+.hero-3d-viewport:active {
+  cursor: grabbing;
+}
+
+.hud-reticle-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.hud-ring-spin {
+  transform-origin: center;
+  animation: hud-spin 28s linear infinite;
+}
+
+.hud-ring-spin-rev {
+  transform-origin: center;
+  animation: hud-spin 20s linear infinite reverse;
+}
+
+@keyframes hud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hud-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--accent-bright);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.hud-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+.hud-tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+.hud-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+.hud-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+.hero-hud-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 12, 20, 0.68);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+html[data-theme="light"] .hero-hud-top,
+html[data-theme="light"] .hero-stat-pill {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.hero-hud-bottom {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hero-stat-pill {
+  padding: 10px 10px;
+  border-radius: 12px;
+  background: rgba(8, 12, 20, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.hero-stat-pill .stat-value {
+  font-size: 1.2rem;
+}
+
+.hero-stat-pill .stat-label {
+  font-size: 0.68rem;
+  margin-top: 2px;
+}
+
+.drag-hint-badge {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  margin: auto 0 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(8, 12, 20, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent-bright);
+  letter-spacing: 0.06em;
+  pointer-events: none;
 }
 
 /* Dossier Card */
@@ -1492,6 +1626,14 @@ button {
   .principles-grid,
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .hero-3d-viewport {
+    min-height: 390px;
+  }
+
+  .hero-hud-bottom {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .exp-right {
