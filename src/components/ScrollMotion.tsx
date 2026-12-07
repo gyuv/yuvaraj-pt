@@ -6,73 +6,10 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-export type RevealVariant = "flip-up" | "tilt-left" | "tilt-right" | "zoom-depth";
-
-interface Reveal3DProps {
-  children: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-  delay?: number;
-  variant?: RevealVariant;
-  threshold?: number;
-}
-
-/**
- * Scroll-activated 3D entrance wrapper using IntersectionObserver.
- */
-export function Reveal3D({
-  children,
-  className = "",
-  style,
-  delay = 0,
-  variant = "flip-up",
-  threshold = 0.14,
-}: Reveal3DProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold, rootMargin: "0px 0px -40px 0px" }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return (
-    <div
-      ref={ref}
-      className={`reveal-3d reveal-${variant} ${visible ? "is-visible" : ""} ${className}`}
-      style={{
-        transitionDelay: `${delay}ms`,
-        ...style,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
+gsap.registerPlugin(ScrollTrigger);
 
 interface TiltCard3DProps {
   children: ReactNode;
@@ -89,7 +26,7 @@ export function TiltCard3D({
   children,
   className = "",
   style,
-  maxTilt = 9,
+  maxTilt = 10,
   glare = true,
 }: TiltCard3DProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -111,7 +48,7 @@ export function TiltCard3D({
     const rotX = (0.5 - py) * (maxTilt * 2);
 
     setTransform(
-      `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`
+      `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`
     );
     setGlarePos({ x: px * 100, y: py * 100, opacity: 1 });
   };
@@ -137,7 +74,7 @@ export function TiltCard3D({
           aria-hidden="true"
           style={{
             opacity: glarePos.opacity,
-            background: `radial-gradient(circle at ${glarePos.x}% ${glarePos.y}%, rgba(56, 189, 248, 0.18), transparent 60%)`,
+            background: `radial-gradient(circle at ${glarePos.x}% ${glarePos.y}%, rgba(56, 189, 248, 0.24), transparent 58%)`,
           }}
         />
       )}
@@ -146,59 +83,152 @@ export function TiltCard3D({
   );
 }
 
-interface SpatialCube3DProps {
-  scrollProgress: number;
+interface CountUpProps {
+  end: number;
+  suffix?: string;
 }
 
-const CUBE_FACES = [
-  { cls: "face-front", label: "PROJECTS", sub: "01" },
-  { cls: "face-back", label: "OPERATIONS", sub: "02" },
-  { cls: "face-right", label: "RESEARCH", sub: "03" },
-  { cls: "face-left", label: "TECHNOLOGY", sub: "04" },
-  { cls: "face-top", label: "SYSTEMS", sub: "05" },
-  { cls: "face-bottom", label: "IMPACT", sub: "06" },
-];
+/**
+ * Scroll-triggered GSAP numeric counter.
+ */
+export function CountUpMetric({ end, suffix = "" }: CountUpProps) {
+  const spanRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.textContent = `${end}${suffix}`;
+      return;
+    }
+
+    const obj = { val: 0 };
+    const ctx = gsap.context(() => {
+      gsap.to(obj, {
+        val: end,
+        duration: 1.5,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 92%",
+          once: true,
+        },
+        onUpdate: () => {
+          el.textContent = `${Math.round(obj.val)}${suffix}`;
+        },
+      });
+    });
+
+    return () => ctx.revert();
+  }, [end, suffix]);
+
+  return <span ref={spanRef}>0{suffix}</span>;
+}
 
 /**
- * Interactive 6-face 3D spatial cube linked to scroll depth + continuous orbit.
+ * Scroll-velocity reactive kinetic motion graphics ticker.
  */
-export function SpatialCube3D({ scrollProgress }: SpatialCube3DProps) {
-  const [hovered, setHovered] = useState(false);
-  const scrollTiltX = -18 + scrollProgress * 110;
-  const scrollTiltY = 28 + scrollProgress * 220;
+export function KineticMarquee() {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      const tween = gsap.to(track, {
+        xPercent: -50,
+        repeat: -1,
+        duration: 24,
+        ease: "none",
+      });
+
+      ScrollTrigger.create({
+        trigger: track,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: (self) => {
+          const vel = Math.min(4.5, 1 + Math.abs(self.getVelocity()) / 450);
+          gsap.to(tween, { timeScale: vel, duration: 0.2, overwrite: true });
+          gsap.to(tween, {
+            timeScale: 1,
+            duration: 0.8,
+            delay: 0.15,
+            overwrite: "auto",
+          });
+        },
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
+
+  const items = [
+    "PROJECTS × OPERATIONS",
+    "B2B REVENUE SYSTEMS",
+    "WEBGL & TYPESCRIPT",
+    "MARKET RESEARCH",
+    "AI WORKFLOW AUTOMATION",
+    "CRM ARCHITECTURE",
+    "EXECUTION DISCIPLINE",
+  ];
 
   return (
-    <div
-      className="spatial-cube-stage"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      title="Scroll-linked 3D domain cube (hover to inspect)"
-      aria-hidden="true"
-    >
-      <div
-        className={`spatial-cube-scroll-wrap ${hovered ? "is-hovered" : ""}`}
-        style={{
-          transform: `rotateX(${scrollTiltX.toFixed(1)}deg) rotateY(${scrollTiltY.toFixed(1)}deg)`,
-        }}
-      >
-        <div className="spatial-cube">
-          {CUBE_FACES.map((face) => (
-            <div key={face.cls} className={`cube-face ${face.cls}`}>
-              <span className="cube-sub">{face.sub}</span>
-              <span className="cube-label">{face.label}</span>
-            </div>
-          ))}
-        </div>
+    <div className="marquee-band" aria-hidden="true">
+      <div className="marquee-track" ref={trackRef}>
+        {[...items, ...items].map((label, i) => (
+          <span key={`${label}-${i}`} className="marquee-item">
+            <span className="marquee-dot">◆</span>
+            <span>{label}</span>
+          </span>
+        ))}
       </div>
     </div>
   );
 }
 
+const HUD_SECTIONS = [
+  { id: "top", code: "00", label: "Intro" },
+  { id: "about", code: "01", label: "Approach" },
+  { id: "projects", code: "02", label: "Systems" },
+  { id: "experience", code: "03", label: "Career" },
+  { id: "capabilities", code: "04", label: "Skills" },
+  { id: "contact", code: "05", label: "Connect" },
+];
+
+export function SectionHud({ activeId }: { activeId: string }) {
+  return (
+    <aside className="section-hud" aria-label="Section jump telemetry">
+      {HUD_SECTIONS.map((sec) => {
+        const isActive = activeId === sec.id;
+        return (
+          <a
+            key={sec.id}
+            href={`#${sec.id}`}
+            className={`hud-dot-link ${isActive ? "active" : ""}`}
+            title={`${sec.code} · ${sec.label}`}
+            aria-label={`Jump to ${sec.label}`}
+          >
+            <span className="hud-code">{sec.code}</span>
+            <span className="hud-pip" />
+          </a>
+        );
+      })}
+    </aside>
+  );
+}
+
 /**
- * Smooth 60fps rAF-throttled scroll tracker for progress bar, 3D parallax, and timeline beam.
+ * Smooth 60fps rAF-throttled scroll tracker for progress HUD and active section detection.
  */
 export function useScrollProgress() {
-  const [state, setState] = useState({ progress: 0, scrollY: 0 });
+  const [state, setState] = useState({
+    progress: 0,
+    scrollY: 0,
+    activeSection: "top",
+  });
 
   useEffect(() => {
     let rafId = 0;
@@ -208,8 +238,19 @@ export function useScrollProgress() {
       const y = window.scrollY || 0;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
-      setState({ progress, scrollY: y });
+      const progress =
+        docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+
+      let activeSection = "top";
+      const marker = y + window.innerHeight * 0.35;
+      for (const sec of HUD_SECTIONS) {
+        const el = document.getElementById(sec.id);
+        if (el && el.offsetTop <= marker) {
+          activeSection = sec.id;
+        }
+      }
+
+      setState({ progress, scrollY: y, activeSection });
     };
 
     const onScroll = () => {
