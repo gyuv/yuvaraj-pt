@@ -1,5 +1,7 @@
 # Yuvaraj Govindarajan (`@gyuv`) — Portfolio
 
+**Live Site:** [gyuv.github.io/yuvaraj-pt](https://gyuv.github.io/yuvaraj-pt/)
+
 Personal portfolio website for **Yuvaraj Govindarajan** — B2B Sales Manager, Operations Strategist, and Systems Builder from Chennai, India.
 
 Built with **React 19**, **TypeScript**, **Vite**, and a custom precision-systems design system featuring dark/light themes, a `⌘K` / `Ctrl+K` command palette, an interactive 6-stage thinking pipeline, filterable project architecture inspection modals, and live GitHub profile telemetry.
